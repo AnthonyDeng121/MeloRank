@@ -1554,6 +1554,8 @@
 }
 
 .control-waiting:disabled, .control-waiting:disabled * { cursor: progress !important; }
-.ranking-keyword-search { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin:16px 0; }
-.ranking-keyword-search input { flex:1; min-width:180px; padding:10px 14px; border:1px solid #555; border-radius:8px; background:#24242c; color:#fff; font:inherit; }
-.ranking-keyword-search span { color:#aaa; font-size:14px; }
+.ranking-keyword-search { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.ranking-keyword-search input { flex:0 1 360px; width:100%; min-width:160px; height:34px; box-sizing:border-box; padding:6px 10px; border:1px solid #555; border-radius:8px; background:#24242c; color:#fff; font-family:inherit; font-size:13px; line-height:20px; }
+.ranking-keyword-search .export-btn { min-height:34px; padding:6px 10px; font-size:13px; line-height:20px; }
+.ranking-keyword-search span { color:#aaa; font-size:12px; }
+.user-ranking-list > p { margin:12px 0; color:#aaa; font-size:13px; line-height:1.5; }
