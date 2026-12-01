@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 export type MusicProvider = 'qq' | 'netease' | 'spotify';
 export type LibraryKind = 'playlists' | 'liked' | 'albums';
 export interface LibraryItem { id: string; title: string; subtitle: string; image?: string; externalUrl: string; qqSong?: any; neteaseTrack?: any; spotifyTrack?: any }
@@ -21,7 +22,7 @@ export const netease = {
       throw error;
     }
     const data = await response.json();
-    if (!response.ok) { if (response.status === 401 && cookieOverride === undefined) sessionStorage.removeItem('neteaseCookie'); throw new Error(data.error || '网易云音乐请求失败'); }
+    if (!response.ok) { if (response.status === 401 && cookieOverride === undefined) { if (this.cookie()) toast.error('网易云音乐登录已过期，请重新登录'); sessionStorage.removeItem('neteaseCookie'); sessionStorage.removeItem('melorankAccount:netease'); window.dispatchEvent(new Event('music-auth-change')); } throw new Error(data.error || '网易云音乐请求失败'); }
     return data;
   },
   async logout() {
@@ -126,5 +127,5 @@ export const spotify = {
       return value ? { id: value.id, title: value.name, subtitle: kind === 'playlists' ? value.owner?.display_name || 'Spotify 歌单' : (value.artists || []).map((a: any) => a.name).join(' / '), spotifyTrack: kind === 'liked' ? value : undefined, image: (value.images || value.album?.images)?.[0]?.url, externalUrl: value.external_urls?.spotify || '' } : null;
     }).filter(Boolean), hasMore: !!data.next, nextOffset: offset + (data.items || []).length };
   },
-  logout() { spotifyEpoch++; sessionStorage.removeItem(tokenKey); sessionStorage.removeItem('spotifyPkce'); },
+  logout() { spotifyEpoch++; sessionStorage.removeItem(tokenKey); sessionStorage.removeItem('spotifyPkce'); window.dispatchEvent(new Event('music-auth-change')); },
 };

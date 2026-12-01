@@ -125,6 +125,11 @@ class QQMusicService {
       
       console.log('QQ Music API Response Status:', response.status);
       
+      if (response.status === 401) {
+        this.logout();
+        window.dispatchEvent(new Event('qqmusic-auth-change'));
+        throw new Error('QQ 音乐登录已过期，请重新登录');
+      }
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }

@@ -9,14 +9,14 @@ function createMusicPlatformsRouter(getApi = () => require('@neteasecloudmusicap
     let response;
     try { response = await api[name]({ timeout: 10000, ...params, timestamp: Date.now() }); }
     catch (error) {
-      if ([301, 401].includes(error.body?.code)) throw Object.assign(new Error('网易云登录已失效，请重新登录'), { status: 401 });
+      if ([301, 401].includes(Number(error.body?.code)) || error.status === 401) throw Object.assign(new Error('网易云登录已失效，请重新登录'), { status: 401 });
       if ([8821, 415, 405].includes(error.body?.code)) throw Object.assign(new Error('网易云要求在官网完成安全验证，请使用官网登录方式'), { status: 403 });
       // The SDK rejects with { status, body }, rather than an Error instance.
       throw Object.assign(new Error(error.body?.msg || error.body?.message || error.message || '网易云接口暂不可用'), { status: 502 });
     }
     const body = response.body || {};
     if ([8821, 415, 405].includes(body.code)) throw Object.assign(new Error('网易云要求在官网完成安全验证，请使用官网登录方式'), { status: 403 });
-    if ((response.status || 200) >= 400 || (body.code && ![200, 800, 801, 802, 803].includes(body.code))) throw Object.assign(new Error(body.msg || body.message || '网易云接口请求失败'), { status: body.code === 301 ? 401 : 502 });
+    if ((response.status || 200) >= 400 || (body.code && ![200, 800, 801, 802, 803].includes(body.code))) throw Object.assign(new Error(body.msg || body.message || '网易云接口请求失败'), { status: [301, 401].includes(Number(body.code)) || response.status === 401 ? 401 : 502 });
     return body;
   };
   const wrap = handler => async (req, res) => {

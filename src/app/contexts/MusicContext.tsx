@@ -253,6 +253,12 @@ export const MusicProvider: React.FC<MusicProviderProps> = ({ children }) => {
         setCurrentTime(audioRef.current.currentTime);
       }
     };
+    let frame = 0;
+    const tick = () => {
+      if (audioRef.current && !audioRef.current.paused) handleTimeUpdate();
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
     // 监听总时长变化事件
     const handleDurationChange = () => {
       if (audioRef.current) {
@@ -267,6 +273,7 @@ export const MusicProvider: React.FC<MusicProviderProps> = ({ children }) => {
     audioRef.current.addEventListener('durationchange', handleDurationChange);
     
     return () => {
+      cancelAnimationFrame(frame);
       if (audioRef.current) {
         audioRef.current.removeEventListener('play', handlePlay);
         audioRef.current.removeEventListener('pause', handlePause);
