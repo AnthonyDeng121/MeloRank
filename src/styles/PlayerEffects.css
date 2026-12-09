@@ -1,3 +1,30 @@
 .effects-entry{align-self:flex-end;margin-bottom:12px}.effects-dialog{background:#20212b!important;color:#f4f4fa!important;border:1px solid #414252!important;width:min(760px,94vw)!important;max-width:760px!important;max-height:90vh;overflow:auto;padding:28px!important}.effects-toolbar{display:flex;justify-content:space-between;align-items:center;margin:12px 0 24px;color:#bcbcca}.effects-dialog button{border:1px solid #555568;border-radius:20px;padding:8px 20px;cursor:pointer}.effects-dialog button.effects-on,.effects-dialog .effects-recommend{background:#7467d8;color:white;border-color:#9488ef}.effects-bands{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}.effects-bands label{display:flex;align-items:center;flex-direction:column;gap:12px}.effects-bands output{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#c2baff}.effects-bands input{writing-mode:vertical-lr;direction:rtl;width:22px;height:210px;accent-color:#a89aff}.effects-bands span{font-size:13px;color:#bcbcca}.effects-extras{display:grid;grid-template-columns:1fr 1fr;gap:18px 30px;margin-top:30px}.effects-extras label>span{display:flex;justify-content:space-between;font-size:14px}.effects-extras input{width:100%;accent-color:#a89aff;margin-top:10px}.effects-extras output{color:#c2baff}.effects-dialog footer{display:flex;justify-content:space-between;margin-top:20px}.effects-dialog button:disabled{opacity:.45;cursor:not-allowed}@media(max-width:540px){.effects-dialog{padding:20px 12px!important}.effects-bands{gap:2px}.effects-bands output{font-size:10px}.effects-bands input{height:170px}.effects-extras{gap:16px}}
 
 [data-slot="dialog-overlay"]:has(+ .effects-dialog){z-index:9998!important}.effects-dialog{z-index:9999!important;gap:12px!important}
+/* Keep the complete panel visible at common desktop heights and browser zoom levels. */
+.effects-dialog {
+  padding: 18px 24px !important;
+  gap: 8px !important;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+.effects-dialog [data-slot="dialog-title"] { padding-right: 48px; font-size: 18px; line-height: 24px; }
+.effects-dialog [data-slot="dialog-description"] { font-size: 12px; line-height: 18px; }
+.effects-toolbar { margin: 0 0 6px; font-size: 13px; }
+.effects-dialog button { padding: 6px 16px; font-size: 13px; line-height: 20px; }
+.effects-dialog > [data-slot="dialog-close"] { padding: 5px; }
+.effects-bands label { gap: 6px; }
+.effects-bands input { height: clamp(70px, calc(100dvh - 370px), 170px); }
+.effects-extras { margin-top: 10px; gap: 8px 24px; }
+.effects-extras label > span { font-size: 12px; line-height: 18px; }
+.effects-extras input { display: block; height: 18px; margin: 3px 0 0; }
+.effects-dialog footer { margin-top: 6px; }
+@media (max-width: 540px) {
+  .effects-dialog { padding: 14px 12px !important; }
+  .effects-extras { gap: 8px 16px; }
+}
+@media (max-height: 480px) and (min-width: 541px) {
+  .effects-dialog { padding: 12px 20px !important; gap: 4px !important; }
+  .effects-extras { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 4px; }
+  .effects-bands input { height: max(40px, calc(100dvh - 270px)); }
+}
