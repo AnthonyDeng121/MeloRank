@@ -1,3 +1,4 @@
+import { PlayerEffects } from '../components/PlayerEffects';
 import { usePlatformAccounts } from '../contexts/PlatformAccountsContext';
 import { uniqueMVMatch } from '../services/mvMatching';
 import { MVPlayer, searchMVs, type MVItem } from '../components/MVBrowser';
@@ -241,6 +242,7 @@ export function Player({ selection, onSelectionChange, mvSelection, onMVChange }
 
               </div>
               <div className="player-control-stack">
+              <PlayerEffects />
               <div className="track-info">
                 <h3 className="track-title">{currentSong ? displayTrack.name : '暂未选择歌曲'}</h3>
                 {currentSong && <p className="track-artist">{displayTrack.artists.map((artist: any) => artist.name).join(', ')}</p>}

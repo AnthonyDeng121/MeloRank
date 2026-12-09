@@ -1,3 +1,4 @@
+import { applyEffects, useEffectSettings, type Effects } from '../services/playerEffects';
 import { usePlatformAccounts } from './PlatformAccountsContext';
 import { toast } from 'sonner';
 import React, { createContext, useState, useContext, ReactNode, useEffect, useRef } from 'react';
@@ -13,6 +14,8 @@ type PlayMode = 'single' | 'sequence' | 'random';
 
 // 播放状态类型定义
 interface MusicContextType {
+  effects: Effects;
+  setEffects: (settings: Effects) => void;
   currentSong: Song | null;
   isPlaying: boolean;
   playbackNotice: string;
@@ -64,6 +67,11 @@ export const MusicProvider: React.FC<MusicProviderProps> = ({ children }) => {
   const [playQueue, setPlayQueue] = useState<Song[]>([]); // 播放队列
   const [currentIndex, setCurrentIndex] = useState(-1); // 当前歌曲在队列中的索引
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [effects, updateEffects] = useEffectSettings();
+  const setEffects = (settings: Effects) => {
+    try { if (audioRef.current) applyEffects(audioRef.current, settings); updateEffects(settings); localStorage.setItem('melorank-effects', JSON.stringify(settings)); }
+    catch { toast.error('当前浏览器无法启用音效'); }
+  };
   const currentProviderRef = useRef(activeProvider);
   currentProviderRef.current = activeProvider;
   const playbackGeneration = useRef(0);
@@ -233,6 +241,7 @@ export const MusicProvider: React.FC<MusicProviderProps> = ({ children }) => {
   useEffect(() => {
     if (!audioRef.current) {
       audioRef.current = new Audio();
+      audioRef.current.crossOrigin = "anonymous";
       // 设置初始音量
       audioRef.current.volume = volume / 100;
     }
@@ -529,6 +538,7 @@ export const MusicProvider: React.FC<MusicProviderProps> = ({ children }) => {
     lyricSource,
     translation,
     romanization,
+    effects, setEffects,
     playMode,
     playQueue,
     currentIndex,
