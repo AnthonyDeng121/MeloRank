@@ -15,9 +15,10 @@ function createGraph(audio: HTMLAudioElement) {
  for(let c=0;c<2;c++){const data=buffer.getChannelData(c);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,3);}
  convolver.buffer=buffer;
  source.connect(input); let tail: AudioNode=input; for(const node of [...filters,bass,high,compressor,pan]){tail.connect(node);tail=node;}
- tail.connect(delay).connect(space).connect(ctx.destination);
- tail.connect(dry).connect(ctx.destination);tail.connect(convolver).connect(wet).connect(ctx.destination);
- return {space,ctx,filters,bass,high,compressor,pan,input,dry,wet};
+ const limiter=ctx.createDynamicsCompressor(); limiter.threshold.value=-1; limiter.knee.value=0; limiter.ratio.value=20; limiter.attack.value=.003; limiter.release.value=.1; limiter.connect(ctx.destination);
+ tail.connect(delay).connect(space).connect(limiter);
+ tail.connect(dry).connect(limiter);tail.connect(convolver).connect(wet).connect(limiter);
+ return {limiter,space,ctx,filters,bass,high,compressor,pan,input,dry,wet};
 }
 export function applyEffects(audio: HTMLAudioElement, settings: Effects) {
  if(!graph && !settings.enabled)return;
@@ -25,7 +26,9 @@ export function applyEffects(audio: HTMLAudioElement, settings: Effects) {
  const set=(param:AudioParam,value:number)=>param.setTargetAtTime(value,g.ctx.currentTime,0.025);
  g.filters.forEach((n,i)=>set(n.gain,on?settings.bands[i]:0));
  set(g.bass.gain,on?settings.bass*0.12:0);set(g.high.gain,on?settings.fidelity*0.06:0);
- set(g.input.gain,on?Math.pow(10,-Math.max(0,...settings.bands,settings.bass*.12)/20):1);
+ // Keep unity input gain; the output limiter handles peaks after all effects are mixed.
+ set(g.input.gain,1);
+ set(g.limiter.ratio,on?20:1);
  set(g.space.gain,on?settings.surround/100*.25:0);
  set(g.wet.gain,on?settings.reverb/100*.5:0);set(g.dry.gain,1);
  set(g.pan.pan,on?settings.balance/100:0);set(g.compressor.threshold,on?-24*settings.dynamics/100:0);set(g.compressor.ratio,on?1+settings.dynamics/100*7:1);

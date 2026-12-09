@@ -13,6 +13,7 @@ module.exports = async ({ params = {} }) => {
     if (!response.ok) throw new Error(`QQ search HTTP ${response.status}`);
     const result = await response.json();
     const entry = result[moduleName];
+    if ([301,1000].includes(result.code) || [301,1000].includes(entry?.code)) return { status:401, body:{ error:'QQ 音乐登录已失效，请重新登录' } };
     if (result.code !== 0 || entry?.code !== 0 || !entry.data?.body?.[group]) throw new Error('QQ search returned an invalid response');
     const data = entry.data;
     const list = data.body[group].list || [];

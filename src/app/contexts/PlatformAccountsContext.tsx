@@ -55,9 +55,12 @@ export function PlatformAccountsProvider({ children }: { children: React.ReactNo
       await refresh();
     })();
     const changed = () => void refresh();
+    const timer = window.setInterval(() => void refresh('qq'), 5 * 60 * 1000);
+    const focused = () => void refresh('qq');
+    window.addEventListener('focus', focused);
     window.addEventListener('music-auth-change', changed);
     window.addEventListener('qqmusic-auth-change', changed);
-    return () => { window.removeEventListener('music-auth-change', changed); window.removeEventListener('qqmusic-auth-change', changed); };
+    return () => { clearInterval(timer); window.removeEventListener('focus', focused); window.removeEventListener('music-auth-change', changed); window.removeEventListener('qqmusic-auth-change', changed); };
   }, [refresh, selectProvider]);
   useEffect(() => { window.dispatchEvent(new Event('music-platform-change')); }, [activeProvider]);
   const disconnect = async (provider: MusicProvider) => {

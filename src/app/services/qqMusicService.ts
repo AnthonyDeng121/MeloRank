@@ -33,6 +33,14 @@ class QQMusicService {
   constructor() {
     this.baseUrl = QQ_MUSIC_CONFIG.baseUrl;
     this.loadTokens();
+    const checkExpiry = () => {
+      if (!this.cookie) return;
+      const expires = Number(localStorage.getItem('qqMusicCookieExpiresAt'));
+      if (!expires || Date.now() >= expires) this.logout();
+    };
+    checkExpiry();
+    window.setInterval(checkExpiry, 60000);
+    window.addEventListener('focus', checkExpiry);
     window.addEventListener('storage', event => {
       if (event.key === 'qqMusicCookie') {
         this.cookie = event.newValue;
@@ -200,6 +208,7 @@ class QQMusicService {
     localStorage.removeItem('qqMusicTokenExpiry');
     localStorage.removeItem('qqMusicUserId');
     localStorage.removeItem('qqMusicCookie');
+    localStorage.removeItem('qqMusicCookieExpiresAt');
     localStorage.removeItem('qqMusicNickname');
     this.cache.clear();
     window.dispatchEvent(new Event('qqmusic-auth-change'));
@@ -209,6 +218,8 @@ class QQMusicService {
   // 设置cookie
   setCookie(cookie: string): void {
     this.cookie = cookie;
+    // Local security policy, not a claim about QQ's server-side token lifetime.
+    localStorage.setItem('qqMusicCookieExpiresAt', String(Date.now() + 24 * 60 * 60 * 1000));
     this.saveTokens();
     this.cache.clear();
     window.dispatchEvent(new Event('qqmusic-auth-change'));
@@ -229,12 +240,7 @@ class QQMusicService {
       return response;
     } catch (error) {
       console.error('Error getting user info:', error);
-      // 发生错误时，返回包含默认昵称的响应
-      return { 
-        body: {
-          nickname: localStorage.getItem('qqMusicNickname') || 'QQ音乐用户'
-        }
-      };
+      throw error;
     }
   }
 
