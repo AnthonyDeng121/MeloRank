@@ -635,7 +635,7 @@ export function YearlyRanking({
     let next = 0, completed = total - items.length;
     let unmatched = allItems.filter(item => !selected.has(item.id) && (!item.coverUrl || item.coverUrl === DEFAULT_RANKING_LIST[0].coverUrl)).length;
     setCoverProgress({ loading: true, completed, total, unmatched });
-    await Promise.all(Array.from({ length: Math.min(3, items.length) }, async () => {
+    await Promise.all(Array.from({ length: Math.min(1, items.length) }, async () => {
       while (next < items.length && generation === coverGeneration.current) {
         const item = items[next++];
         let cover = '';
@@ -647,6 +647,7 @@ export function YearlyRanking({
             ? { ...existing, coverUrl: cover } : existing));
         else unmatched++;
         completed++;
+        await new Promise(resolve => setTimeout(resolve, 250));
         setCoverProgress({ loading: completed < total, completed, total, unmatched });
       }
     }));

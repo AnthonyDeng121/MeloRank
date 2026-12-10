@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const source = fs.readFileSync('src/app/services/qqMusicService.ts', 'utf8')
   .replace(/import .*?;\s*/, "const QQ_MUSIC_CONFIG = { baseUrl: 'http://api.test' };\n")
   .replace('export const qqMusicService', 'const qqMusicService') + '\nglobalThis.service = qqMusicService;';
-const sandbox = { URL, AbortSignal, setTimeout: callback => queueMicrotask(callback), localStorage: { getItem: () => null },
+const sandbox = { URL, AbortSignal, setTimeout: callback => queueMicrotask(callback), localStorage: { getItem: () => null }, window: {setInterval(){},addEventListener(){}},
   console: { log() {}, error() {}, warn() {} } };
 vm.createContext(sandbox);
 vm.runInContext(ts.transpile(source, { target: ts.ScriptTarget.ES2022 }), sandbox);
@@ -41,16 +41,22 @@ const song = (name, artist, mid) => ({ albumname: name, singer: [{ name: artist 
   calls = 0;
   resultForCall = () => [song('GOLDEN HOUR : Part.5', 'ATEEZ', 'wrong-part')];
   assert.equal(await service.findCover('GOLDEN HOUR : Part.4', 'ATEEZ', '年度专辑榜'), '');
-  assert.equal(calls, 3);
+  assert.equal(calls, 7);
   console.log('PASS exact title preferred; numbered album parts cannot fuzzy-match each other; retries bounded to three');
   calls = 0;
   resultForCall = count => count === 1 ? [] : [song('Retry Album', 'Artist', 'retry-success')];
   assert.match(await service.findCover('Retry Album', 'Artist', '年度专辑榜'), /M000retry-success\.jpg$/);
-  assert.equal(calls, 2);
+  assert.equal(calls, 3);
   console.log('PASS empty results do not block retry with negative cache');
   calls = 0;
   resultForCall = count => [song(count === 1 ? 'Different Album' : 'Fresh Album', 'Artist', count === 1 ? 'stale' : 'fresh')];
   assert.match(await service.findCover('Fresh Album', 'Artist', '年度专辑榜'), /M000fresh\.jpg$/);
-  assert.equal(calls, 2);
+  assert.equal(calls, 3);
   console.log('PASS retries bypass previously cached non-matching search responses');
+  sandbox.fetch = async url => ({ok:true,json:async()=> String(url).includes('/api/music/netease/')
+    ? {albums:[{name:'Fallback Album',artists:[{name:'Artist'}],picUrl:'https://example.test/cover.jpg'}]}
+    : {response:{data:{song:{list:[]},album:{list:[]}}}}});
+  assert.equal(await service.findCover('Fallback Album','Artist','年度专辑榜'),'https://example.test/cover.jpg');
+  assert.equal(await service.findCover('Fallback Album','Wrong Artist','年度专辑榜'),'');
+  console.log('PASS NetEase fallback validates both album and artist');
 })().catch(error => { console.error(error); process.exitCode = 1; });

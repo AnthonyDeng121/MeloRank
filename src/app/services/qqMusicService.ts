@@ -139,7 +139,8 @@ class QQMusicService {
         throw new Error('QQ 音乐登录已过期，请重新登录');
       }
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const details = await response.json().catch(() => ({}));
+        throw new Error(details.error || `HTTP error! status: ${response.status}`);
       }
 
       const data = await response.json();
@@ -369,8 +370,8 @@ class QQMusicService {
       const data = response.data || response;
       const normalize = (value: string) => value.normalize('NFKC').trim().toLocaleLowerCase();
       const album = (data.album?.list || []).find((item: any) =>
-        normalize(item.albumname || item.name || '') === normalize(title) &&
-        normalize(item.singername || item.singer?.map((s: any) => s.name).join(', ') || '').includes(normalize(artist.split('/')[0])));
+        normalize(item.albumName || item.albumname || item.name || '') === normalize(title) &&
+        normalize(item.singerName || item.singername || item.singer?.map((s: any) => s.name).join(', ') || '').includes(normalize(artist.split('/')[0])));
       mid = album?.albummid || album?.albumMID || album?.mid;
       // The legacy search endpoint can return no albums, especially for punctuation-only titles.
       if (!mid) {
@@ -418,13 +419,41 @@ class QQMusicService {
   }
 
   async findCover(title: string, artist: string, kind: string, fresh = false): Promise<string> {
+    const events: string[] = [];
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const cover = await this.lookupCover(title, artist, kind, fresh || attempt > 0);
         if (cover) return cover;
-      } catch { /* Retry transient failures, with a fresh request. */ }
-      if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 400 * (attempt + 1)));
+      } catch (error) { events.push(error instanceof Error ? error.message : String(error)); }
+      if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 1200 * (attempt + 1) + Math.random() * 400));
     }
+    // An imported title can itself contain the delimiter. Keep the original
+    // interpretation first (artist names may also contain dashes), then verify alternatives.
+    if (kind === '年度专辑榜' && /\s+-\s+/.test(artist)) {
+      const parts = artist.split(/\s+-\s+/);
+      const alternativeArtist = parts.pop()!;
+      const alternativeTitle = `${title} - ${parts.join(' - ')}`;
+      try { const cover = await this.lookupCover(alternativeTitle, alternativeArtist, kind, true); if (cover) return cover; } catch {}
+    }
+    if (kind === '年度专辑榜') {
+      try {
+        const normalize = (v: string) => v.normalize('NFKC').toLowerCase().replace(/\s*[-:]\s*(?:the\s+)?(?:\d+(?:st|nd|rd|th)\s+)?(?:(?:mini|studio|full|single)\s+)*(?:album|ep)\s*$/i, '').replace(/[^\p{L}\p{N}]/gu, '');
+        const parts = artist.split(/\s+-\s+/);
+        const fallbackArtist = parts.length > 1 ? parts.pop()! : artist;
+        const fallbackTitle = parts.length ? (fallbackArtist !== artist ? `${title} - ${parts.join(' - ')}` : title) : title;
+        const response = await fetch(`${QQ_MUSIC_CONFIG.backendUrl}/api/music/netease/album-search`, {
+          method: 'POST', headers: { 'Content-Type':'application/json' },
+          body: JSON.stringify({query: `${fallbackTitle} ${fallbackArtist}`}), signal: AbortSignal.timeout(15000)
+        });
+        if (!response.ok) throw new Error(`网易云 HTTP ${response.status}`);
+        const data = await response.json();
+        const album = (data.albums || []).find((a: any) => normalize(a.name || '') === normalize(fallbackTitle)
+          && (a.artists || [a.artist]).some((v: any) => v && fallbackArtist.split('/').some(name => normalize(name) === normalize(v.name || ''))));
+        if (album?.picUrl) return album.picUrl.replace(/^http:/, 'https:');
+        events.push('网易云未返回名称和艺人均一致的专辑');
+      } catch(error) { events.push(error instanceof Error ? error.message : String(error)); }
+    }
+    console.warn('封面匹配失败', { title, artist, events });
     return '';
   }
 
@@ -491,6 +520,14 @@ class QQMusicService {
       }
       if (candidates.length) return `https://y.qq.com/music/photo_new/T002R300x300M000${candidates[0].song.albummid}.jpg`;
       try {
+        const albumQuery = `${title.replace(/\s+-\s+.*$/, '')} ${artist}`;
+        const result = await this.searchWithType(albumQuery, 30, 'albums', 1, fresh);
+        const response = result.response || result;
+        const albums = (response.data || response).album?.list || [];
+        const album = albums.find((a: any) => titleScore(a.albumName || a.albumname || a.name || '') > 0
+          && (a.singer_list || a.singer || [{name:a.singerName || a.singername || ''}]).some((v: any) => artistMatches(v.name)));
+        const mid = album?.albumMID || album?.albummid || album?.mid;
+        if (mid) return `https://y.qq.com/music/photo_new/T002R300x300M000${mid}.jpg`;
         const tracks = await this.getAlbumTracks(title, artist);
         return `https://y.qq.com/music/photo_new/T002R300x300M000${tracks[0].albummid}.jpg`;
       } catch { return ''; }

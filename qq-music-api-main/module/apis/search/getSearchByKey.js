@@ -14,7 +14,7 @@ module.exports = async ({ params = {} }) => {
     const result = await response.json();
     const entry = result[moduleName];
     if ([301,1000].includes(result.code) || [301,1000].includes(entry?.code)) return { status:401, body:{ error:'QQ 音乐登录已失效，请重新登录' } };
-    if (result.code !== 0 || entry?.code !== 0 || !entry.data?.body?.[group]) throw new Error('QQ search returned an invalid response');
+    if (result.code !== 0 || entry?.code !== 0 || !entry.data?.body?.[group]) throw new Error(`QQ search invalid response (code=${result.code}, entry=${entry?.code}, group=${group})`);
     const data = entry.data;
     const list = data.body[group].list || [];
     const normalized = type === 0 ? list.map(song => ({ ...song, songmid: song.mid, songname: song.name, albummid: song.album?.mid, albumname: song.album?.name })) : list;
