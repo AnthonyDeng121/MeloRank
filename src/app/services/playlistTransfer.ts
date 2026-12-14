@@ -78,3 +78,13 @@ export async function appendRankingTracks(provider: WritableProvider, id: string
     throw new Error(`已确认添加 ${added} 首。${(reason as Error).message}；最后一次请求可能已生效，请刷新目标歌单核对后再操作。`);
   }
 }
+
+export async function favoriteSong(provider: WritableProvider, song: PlatformSong) {
+  if ((song.provider || 'qq') !== provider) throw new Error('请切换到歌曲所属平台后收藏');
+  if (provider === 'netease') return netease.request('like', { id: song.providerId });
+  const target = await qq('library?kind=liked&target=1');
+  if (!target.id) throw new Error('无法找到当前账号的我喜欢歌单');
+  const baseIds = await readPlaylistIds('qq', target.id);
+  if (baseIds.includes(song.songmid)) return;
+  return writePlaylist('qq', { id: target.id, action: 'add', trackId: song.songmid, baseIds });
+}

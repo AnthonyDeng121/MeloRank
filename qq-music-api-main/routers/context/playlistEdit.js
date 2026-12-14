@@ -30,7 +30,7 @@ function createPlaylistEdit({ rpc = playlistRpc, get = axios.get } = {}) {
         if (response.data?.code !== 0) throw fail('无法核实当前账号的歌单，请重新登录', 401);
         const owned = response.data.data?.disslist?.filter(value => String(value.tid) === id);
         const dirId = Number(owned?.[0]?.dirid);
-        if (owned?.length !== 1 || !Number.isSafeInteger(dirId) || dirId <= 0 || dirId >= 201 && dirId <= 206) throw fail('只能编辑自己创建的普通歌单', 403);
+        if (owned?.length !== 1 || !Number.isSafeInteger(dirId) || dirId <= 0 || (dirId >= 201 && dirId <= 206 && !(dirId === 201 && action === 'add'))) throw fail('只能编辑自己创建的普通歌单', 403);
         const read = async () => {
           const songs = [];
           let total;

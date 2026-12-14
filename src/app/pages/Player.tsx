@@ -1,3 +1,4 @@
+import { favoriteSong } from '../services/playlistTransfer';
 import { PlayerEffects } from '../components/PlayerEffects';
 import { usePlatformAccounts } from '../contexts/PlatformAccountsContext';
 import { uniqueMVMatch } from '../services/mvMatching';
@@ -13,11 +14,12 @@ import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useMusic } from '../contexts/MusicContext';
 import '../../styles/Player.css';
 import '../../styles/LyricSeeking.css';
-import { Repeat1, ListMusic, Shuffle, Maximize2, X } from 'lucide-react';
+import { Repeat1, ListMusic, Shuffle, Maximize2, X, Heart } from 'lucide-react';
 import { parseLrc, matchLyric } from '../services/lyrics';
 
 export function Player({ selection, onSelectionChange, mvSelection, onMVChange }: { onMVChange?: (item: MVItem | null) => void; mvSelection?: MVItem | null; selection: CatalogItem | null; onSelectionChange: (value: CatalogItem | null) => void }) {
-  const { activeProvider } = usePlatformAccounts();
+  const { activeProvider, accounts } = usePlatformAccounts();
+  const [favoriteBusy, setFavoriteBusy] = useState(false);
   const [mvMatches, setMVMatches] = useState<MVItem[]>([]);
   const [linkBusy, setLinkBusy] = useState(false);
   const linkVersion = useRef(0);
@@ -51,6 +53,15 @@ export function Player({ selection, onSelectionChange, mvSelection, onMVChange }
   };
   // 使用音乐播放上下文
   const { currentSong, isPlaying, togglePlay, volume, setVolume, lyrics, lyricSource, translation, romanization, currentTime, duration, seekTo, previousSong, nextSong, playMode, setPlayMode } = useMusic();
+  const collectSong = async () => {
+    if (!currentSong || favoriteBusy) return;
+    if (!accounts[activeProvider].connected) { toast.error('请先登录当前音乐平台账号'); return; }
+    if (activeProvider === 'spotify') { toast.error('Spotify 收藏暂未接入'); return; }
+    setFavoriteBusy(true);
+    try { await favoriteSong(activeProvider, currentSong); toast.success('已收藏到当前账号的“我喜欢”'); }
+    catch (error) { toast.error((error as Error).message); }
+    finally { setFavoriteBusy(false); }
+  };
   const translatedLines = useMemo(() => parseLrc(translation), [translation]);
   const romanizedLines = useMemo(() => parseLrc(romanization), [romanization]);
   
@@ -270,6 +281,9 @@ export function Player({ selection, onSelectionChange, mvSelection, onMVChange }
                   title={getPlayModeText()}
                 >
                   {playMode === 'single' ? <Repeat1 size={16} /> : playMode === 'random' ? <Shuffle size={16} /> : <ListMusic size={16} />} {getPlayModeText()}
+                </button>
+                <button className="player-action-button" onClick={collectSong} disabled={!currentSong || favoriteBusy} title="收藏到当前账号的我喜欢" aria-label="收藏到我喜欢">
+                  <Heart size={16} color="#e85d86" /> {favoriteBusy ? '收藏中…' : '收藏'}
                 </button>
                 <button className="player-action-button" onClick={downloadSong} disabled={!currentSong || downloading || currentSong.provider === 'spotify'} data-disabled-reason={!currentSong ? '请先选择歌曲' : currentSong.provider === 'spotify' ? 'Spotify 不提供音频文件下载' : '正在下载当前歌曲，请稍候'} title="下载当前歌曲" aria-label="下载当前歌曲">
                   {downloading ? '下载中…' : '下载'}

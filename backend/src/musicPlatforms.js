@@ -41,6 +41,14 @@ function createMusicPlatformsRouter(getApi = () => require('@neteasecloudmusicap
     if (!/^\d{1,20}$/.test(id)) throw Object.assign(new Error('歌曲标识无效'), { status: 400 });
     return id;
   };
+  router.post('/like', wrap(async (req, res) => {
+    const cookie = auth(req), id = songId(req);
+    await profile(cookie);
+    await call('like', { cookie, id, like: true });
+    const result = await call('likelist', { cookie, uid: (await profile(cookie)).userId });
+    if (!result.ids?.some(value => String(value) === id)) throw new Error('收藏已提交，但尚未读回，请刷新我喜欢核对');
+    res.json({ success: true });
+  }));
   router.post('/suggestions', wrap(async (req, res) => {
     const cookie = req.get('X-Netease-Cookie') || '', keywords = String(req.body.query || '').trim().slice(0, 200);
     if (!keywords) return res.json({ suggestions: [] });
