@@ -1,6 +1,7 @@
 const Router = require('koa-router');
 const router = new Router();
 const context = require('./context');
+router.post('/user/favorite', require('./context/userFavorite'));
 router.get('/user/library', require('./context/userLibrary'));
 router.post('/user/playlist/edit', require('./context/playlistEdit'));
 router.post('/user/logout', async ctx => {

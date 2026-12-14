@@ -56,9 +56,9 @@ module.exports = async ctx => {
       id = profile.data?.mymusic?.find(m => Number(m.type) === 0 || /喜欢/.test(m.title || m.name || ''))?.id;
     }
     if (!id) { ctx.body = { items: [], hasMore: false }; return; }
+    if (ctx.query.target === '1') { ctx.body = { id: String(id) }; return; }
     const data = await request('/qzone/fcg-bin/fcg_ucc_getcdinfo_byids_cp.fcg', { disstid: id, type: 1, json: 1, utf8: 1, new_format: 1 });
     const songs = data.cdlist?.[0]?.songlist || [];
-    if (ctx.query.target === '1') { ctx.body = { id: String(id) }; return; }
     ctx.body = { items: songs.slice(offset, offset + limit).map(s => {
       const mid = s.mid || s.songmid, albumMid = s.album?.mid || s.albummid;
       return { id: mid, title: s.title || s.songname, subtitle: (s.singer || []).map(a => a.name).join(' / '), image: albumMid ? `https://y.qq.com/music/photo_new/T002R300x300M000${albumMid}.jpg` : '', externalUrl: `https://y.qq.com/n/ryqq/songDetail/${mid}`, qqSong: { songmid: mid, songname: s.title || s.songname, singer: s.singer || [], albummid: albumMid || '', albumname: s.album?.name || s.albumname || '', albumid: String(s.album?.id || s.albumid || ''), duration: Number(s.interval || s.duration || 0) } };
