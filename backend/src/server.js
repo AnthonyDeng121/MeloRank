@@ -12,6 +12,7 @@ const app = express();
 app.use(cors());
 app.use('/api/pitch/separation', require('./pitchSeparation'));
 app.use('/api/pitch', require('./pitch'));
+app.use('/api/published-rankings', require('./publishedRankings').createPublishedRankingsRouter());
 app.use(express.json({ limit: '4mb' }));
 app.use('/api/mv', require('./mv'));
 app.use('/api/music/alternative-audio', require('./alternativeAudio').router);

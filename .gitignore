@@ -14,3 +14,5 @@ backend/pitch/__pycache__/
 *.log
 node_modules
 
+
+backend/data/published-rankings/

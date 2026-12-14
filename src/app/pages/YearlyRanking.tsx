@@ -1,3 +1,4 @@
+import { PublishRanking } from '../components/PublishRanking';
 import { Modal } from '../components/Modal';
 import { usePlatformAccounts } from '../contexts/PlatformAccountsContext';
 import { searchPlatform } from '../services/platformSongs';
@@ -1474,6 +1475,7 @@ export function YearlyRanking({
               >
                 {"历史榜单记录"}
               </button>
+              <PublishRanking title={`${currentYear} ${rankingMode}`} items={rankingList} scoring={scoringMode === "scoring"} identity={currentRankingId || `${currentYear}:${rankingMode}`} />
               <button className="export-btn" disabled={isExporting || coverProgress.loading} data-disabled-reason={isExporting ? '正在导出，请等待当前任务完成' : '正在匹配封面，请完成后再导出'} onClick={() => setShowExportDialog(true)}>导出</button>
               {showExportDialog && <Modal title="导出榜单" onClose={() => setShowExportDialog(false)}><p className="muted">选择导出形式</p><div className="export-format-grid">{([['docx', 'Word 文档', '可继续编辑的 DOCX'], ['pdf', 'PDF 文档', '适合阅读和打印'], ['long-image', '长图片', '一张图片分享完整榜单'], ['pages', '每页图片', '按页生成 PNG 图片']] as const).map(([format, label, description]) => <button key={format} onClick={() => { setShowExportDialog(false); void exportRanking(format); }}><strong>{label}</strong><small>{description}</small></button>)}</div></Modal>}
             </div>
