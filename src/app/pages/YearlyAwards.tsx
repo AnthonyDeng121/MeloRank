@@ -1,4 +1,4 @@
-import { AwardBatchSearch, awardWorkKey } from '../components/AwardBatchSearch';
+import { AwardBatchSearch, awardWorkKey, type AwardWorkKind } from '../components/AwardBatchSearch';
 import { AwardWorkSearch } from '../components/AwardWorkSearch';
 import React, { useEffect, useRef, useState } from 'react';
 import { Award as AwardIcon, Download } from 'lucide-react';
@@ -12,7 +12,7 @@ const categories = { lyrics: ['歌词', '作词'], melody: ['旋律', '作曲'],
 type Category = keyof typeof categories;
 const themes = { gold: '赤金', silver: '午夜银', green: '松石绿', violet: '暮紫' } as const;
 type Theme = keyof typeof themes;
-type Work = { id: string; title: string; artist: string; credits: Partial<Record<Category, string>>; cover: string };
+type Work = { id: string; kind?: AwardWorkKind; title: string; artist: string; credits: Partial<Record<Category, string>>; cover: string };
 type Award = { id: string; title: string; category: Category; works: Work[]; winner: string; reason: string; preference?: string; scope?: Scope; official?: GrammyCategory };
 type Edition = { name: string; year: string; theme: Theme; awards: Award[]; selected: string; presetScopesAdded?: boolean };
 const storageKey = 'melorank-yearly-awards-v1';
@@ -293,13 +293,14 @@ export function YearlyAwards() {
             }}>添加提名</button>
           </div>
           <AwardBatchSearch key={award.id + ':' + award.category} album={award.category === 'album'} onAdd={items => {
-            const works = items.map(({ title, artist, cover }) => ({
-              id: crypto.randomUUID(), title, artist, cover, credits: {},
+            const works = items.map(({ title, artist, cover, kind }) => ({
+              id: crypto.randomUUID(), title, artist, cover, kind, credits: {},
             }));
             editAward(current => {
-              const existing = new Set(current.works.map(awardWorkKey));
+              const workKey = (work: Work) => (work.kind ?? (current.category === 'album' ? 'album' : 'song')) + awardWorkKey(work);
+              const existing = new Set(current.works.map(workKey));
               const additions = works.filter(work => {
-                const key = awardWorkKey(work);
+                const key = workKey(work);
                 if (existing.has(key)) return false;
                 existing.add(key);
                 return true;
@@ -308,8 +309,8 @@ export function YearlyAwards() {
             });
           }} />
           {award.works.map((work, index) => <fieldset key={work.id} className="awards-nomination">
-            <legend>提名 {index + 1}</legend>
-            <AwardWorkSearch key={award.category} album={award.category === 'album'}
+            <legend>提名 {index + 1}{work.kind && (work.kind === 'album' ? ' · 专辑' : ' · 歌曲')}</legend>
+            <AwardWorkSearch key={award.category} album={work.kind ? work.kind === 'album' : award.category === 'album'}
               onSelect={({ title, artist, cover, credits }) => editWork(work.id, { title, artist, cover, credits: credits ?? {} })} />
             <div className="awards-fields">
               <label>作品名称<input value={work.title} onChange={event => editWork(work.id, { title: event.target.value })} /></label>
