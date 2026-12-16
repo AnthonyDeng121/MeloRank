@@ -34,8 +34,9 @@ img{width:54px}section{font-size:14px}p,span{font-size:12px}output{min-width:52p
 <div class="search"><input type="search" aria-label="搜索歌手、歌曲或专辑名" placeholder="搜索歌手、歌曲 / 专辑名"><button>清空检索</button></div>
 <div id="list"></div>
 </main>
-<script src="data.js"></script>
-<script>
+<script type="module">
+const response = await fetch('./data.json')
+const charts = await response.json()
 const tabs=document.querySelectorAll('nav button'), input=document.querySelector('input'),list=document.querySelector('#list')
 const queries=['','','']
 let current=0

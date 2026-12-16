@@ -1,4 +1,4 @@
-const charts = [
+[
   [
     {
       "title": "you seem pretty sad for a girl so in love",
@@ -3207,4 +3207,4 @@ const charts = [
       "image": "covers/ep105.webp"
     }
   ]
-];
+]
