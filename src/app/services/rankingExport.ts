@@ -47,7 +47,7 @@ function scorePng(score: number, red: boolean): Uint8Array {
   context.strokeStyle = context.fillStyle = red ? '#c32626' : '#111111';
   context.lineWidth = 9; context.beginPath(); context.arc(150, 150, 128, 0, Math.PI * 2); context.stroke();
   context.font = 'bold 86px "Times New Roman"'; context.textAlign = 'center'; context.textBaseline = 'middle';
-  context.fillText(Number(score.toFixed(1)).toString(), 150, 157);
+  context.fillText(score.toFixed(1), 150, 157);
   return Uint8Array.from(atob(canvas.toDataURL('image/png').split(',')[1]), c => c.charCodeAt(0));
 }
 

@@ -53,13 +53,13 @@ function rating(c: Context, item: RankingItem, y: number) {
   const color = marked ? red : '#191919';
   const radius = marked ? 74 : 86;
   if (marked) {
-    c.save(); c.translate(840,y-98); c.fillStyle = red;
+    c.save(); c.translate(840,y-82); c.fillStyle = red;
     c.fill(new Path2D('M-32 12 L-21 1 L-10 12 Z M10 12 L21 1 L32 12 Z M-5 12 V-9 H-12 L0 -20 L12 -9 H5 V12 Z'));
     c.restore(); y += 17;
   }
   c.beginPath(); c.arc(840,y,radius,0,2*Math.PI);
   c.strokeStyle = color; c.lineWidth = 8; c.stroke();
-  label(c,String(item.finalScore),840,y+5,radius*1.6,'bold '+radius+'px '+serif,color);
+  label(c,item.finalScore.toFixed(1),840,y+5,radius*1.6,'bold '+radius+'px '+serif,color);
 }
 
 function wrap(c: Context, value: string, width: number) {
@@ -110,7 +110,7 @@ export async function renderPoster(items: RankingItem[], name: string, first: bo
         label(c,'—',840,mid,270,'48px '+serif);
       } else if (scoring) {
         const bonus = (v:number)=>v ? '+'+v.toFixed(1) : '0';
-        ['原始分数：'+item.originalScore,'整体性：'+bonus(item.integrity),'保值度：'+bonus(item.durability)]
+        ['原始分数：'+(Number.isInteger(item.originalScore) ? item.originalScore.toFixed(1) : item.originalScore),'整体性：'+bonus(item.integrity),'保值度：'+bonus(item.durability)]
           .forEach((s,j)=>label(c,s,540,y+85+j*34,270,'23px '+serif));
         c.fillStyle = '#aaa'; c.fillRect(416,y+178,248,1);
         rating(c,item,mid);

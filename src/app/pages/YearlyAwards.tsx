@@ -19,7 +19,7 @@ const categoryKeys = Object.keys(categories) as Category[];
 const scopes = ['K-pop', '华语', '欧美', '通类'] as const;
 type Scope = typeof scopes[number];
 const presetTitle = (scope: Scope, category: Category) =>
-  category === 'vocal' ? '最佳演唱奖' : scope === '通类' && (category === 'collaboration' || category === 'cover')
+  category === 'vocal' ? '最佳演唱' : scope === '通类' && (category === 'collaboration' || category === 'cover')
     ? '最佳' + categories[category][0]
     : (scope === '通类' ? '' : scope) + '年度' + categories[category][0];
 const newAward = (title: string, category: Category): Award => ({
@@ -41,7 +41,7 @@ function officialEdition(categories: GrammyCategory[], year: string, previous?: 
 }
 function customEdition(previous?: Edition): Edition {
   if (previous?.presetScopesAdded && !previous.awards.some(item => item.category === 'vocal' || item.title === '最佳演唱奖')) {
-    previous = { ...previous, awards: [...previous.awards, { ...newAward('最佳演唱奖', 'vocal'), scope: '通类' }] };
+    previous = { ...previous, awards: [...previous.awards, { ...newAward('最佳演唱', 'vocal'), scope: '通类' }] };
   }
   if (previous?.presetScopesAdded) return { ...previous, awards: previous.awards.map(item =>
     item.scope ? { ...item, title: presetTitle(item.scope, item.category) } : item) };
@@ -246,7 +246,7 @@ export function YearlyAwards() {
               const category = event.target.value;
               editEdition(value => ({ ...value, selected: value.awards.find(item => item.scope === award.scope && item.category === category)!.id }));
             }}>
-              {categoryKeys.filter(key => key !== 'vocal' || award.scope === '通类').map(key => <option key={key} value={key}>{key === 'vocal' ? '最佳演唱奖' : categories[key][0]}</option>)}
+              {categoryKeys.filter(key => key !== 'vocal' || award.scope === '通类').map(key => <option key={key} value={key}>{categories[key][0]}</option>)}
             </select></label>}
           </div>
           <div className="awards-actions">
