@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MeloRank · 2026 年度榜单</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101013;color:#f7f7fc;font:16px system-ui,sans-serif}
+main,nav{width:min(100% - 32px,1024px);margin:auto}
+header{background:#191a22;border-bottom:1px solid #303040;position:sticky;top:0;z-index:1}
+nav,.search,article,.head{display:flex;align-items:center;gap:12px}
+nav{padding:12px 0;gap:6px}button,input{border:1px solid #414352;border-radius:10px;background:#262732;color:inherit;padding:11px 17px;font:inherit}
+button{cursor:pointer}nav button{background:none;border-color:transparent;color:#bbbcca}button:hover{background:#383950}
+[aria-pressed=true]{background:#6579e7;color:white;font-weight:bold}
+strong{margin-left:auto;font-size:24px;background:linear-gradient(110deg,#869aff,#b888fa);background-clip:text;color:transparent;letter-spacing:-1px}
+.head{margin:34px 0 22px;justify-content:space-between}h1{margin:0;font-size:32px}small,p{color:#b2b3c2;font-size:14px}
+input{min-width:0;flex:1;background:#202129}.search{margin-bottom:24px}
+article{padding:14px 24px 14px 12px;margin:10px 0;border:1px solid #33333b;background:#202024;border-radius:16px;gap:20px}
+i{width:52px;text-align:center;font:bold 22px system-ui;color:#8997ff}
+img{width:82px;aspect-ratio:1;border-radius:9px;background:#303039}
+section{flex:1;min-width:0;overflow-wrap:anywhere;font-size:18px}p{margin:5px 0 0}span{color:#ffdb73;font-size:13px;margin-right:10px;display:inline-block}
+output{font:bold 22px system-ui;min-width:86px;text-align:center;padding:10px;background:linear-gradient(120deg,#667bea,#764ba2);border-radius:10px}
+aside{text-align:center;padding:15vh 0;font-size:22px;color:#b5b6ca}
+@media(max-width:620px){
+nav{gap:2px}button{padding:10px 9px;font-size:14px}strong{font-size:18px}
+.head{margin:23px 0 16px}h1{font-size:23px}small{font-size:12px}
+article{padding:12px 8px;gap:8px;border-radius:12px}i{width:25px;font-size:14px}
+img{width:54px}section{font-size:14px}p,span{font-size:12px}output{min-width:52px;font-size:15px;padding:7px 4px}
+.search{gap:6px;margin-bottom:16px}input{padding:10px;font-size:16px}
+}
+</style>
+<header><nav aria-label="年度榜单"><button>专辑榜</button><button>EP榜</button><button>单曲榜</button><strong>MeloRank</strong></nav></header>
+<main>
+<div class="head"><h1></h1><small aria-live="polite"></small></div>
+<div class="search"><input type="search" aria-label="搜索歌手、歌曲或专辑名" placeholder="搜索歌手、歌曲 / 专辑名"><button>清空检索</button></div>
+<div id="list"></div>
+</main>
+<script type="module">
+const response = await fetch('./data.json')
+const charts = await response.json()
+const tabs=document.querySelectorAll('nav button'), input=document.querySelector('input'),list=document.querySelector('#list')
+const queries=['','','']
+let current=0
+const fold=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'')
+function add(parent,tag,value){
+ const el=document.createElement(tag)
+ el.textContent=value
+ parent.append(el)
+ return el
+}
+function render(){
+ queries[current]=input.value
+ const all=charts[current]||[]
+ const rows=all.filter(x=>input.value.trim().split(/\s+/).every(word=>fold(x.title+' '+x.artist).includes(fold(word))))
+ document.querySelector('small').textContent=all.length?'找到 '+rows.length+' / '+all.length+' 项':''
+ list.replaceChildren()
+ if(!rows.length)add(list,'aside',all.length?'没有找到相关结果':'待公布')
+ for(const x of rows){
+  const row=add(list,'article','')
+  add(row,'i',x.rank||'–')
+  const img=add(row,'img','')
+  img.loading='lazy'; img.alt=''; img.src=x.image
+  const body=add(row,'section','')
+  add(body,'b',x.title);add(body,'p',x.artist)
+  if(x.integrity)add(body,'span','整体性 +'+x.integrity)
+  if(x.durability)add(body,'span','保值度 +'+x.durability)
+  add(row,'output',x.originalScore??'未评分')
+ }
+}
+function select(i){
+ current=i
+ tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ document.querySelector('h1').textContent='2026 年度'+tabs[i].textContent
+ input.value=queries[i]
+ render();scrollTo(0,0)
+}
+tabs.forEach((b,i)=>b.onclick=()=>select(i))
+input.oninput=render
+document.querySelector('.search button').onclick=()=>{input.value='';render();input.focus()}
+select(0)
+</script>
+</html>

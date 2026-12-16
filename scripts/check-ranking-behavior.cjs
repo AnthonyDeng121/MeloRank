@@ -30,7 +30,7 @@ const model = {
   })(),
   setImportError() {}, fillImportedCovers() {}, coverGeneration: { current: 0 }, setCoverProgress() {},
   console, Date: TestDate, Math, JSON, parseFloat, parseInt,
-  currentYear: 2026, setCurrentYear(value) { model.currentYear = value; }, rankingMode: '年度专辑榜', scoringMode: 'scoring',
+  currentYear: 2026, setCurrentYear(value) { model.currentYear = value; }, rankingMode: '年度专辑榜', isReleaseRanking: true, scoringMode: 'scoring',
   rankingList: [], currentRankingId: null, currentRankingName: null,
   showSaveDialog: false, rankingName: '', newRankingName: '', renamingRankingId: null,
   coverUrl: '/artists/images/LG2.jpg', editMode: false, editingItemId: null,
@@ -101,7 +101,7 @@ async function main() {
   });
   check('import parses score and both bonuses', () => {
     model.rankingList = [];
-    model.importedRankingText = 'Alpha - Tester 90+1++1\nBeta - Tester 80+0++0';
+    model.importedRankingText = '4.14 Alpha - Tester 90\n6.23 Alpha - Tester 90+1++1\nBeta - Tester 80+0++0';
     handlers.handleImportRanking();
     assert.equal(model.rankingList.length, 2);
     assert.equal(model.rankingList[0].originalScore, 90);

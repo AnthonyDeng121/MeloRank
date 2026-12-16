@@ -448,7 +448,8 @@ class QQMusicService {
         });
         if (!response.ok) throw new Error(`网易云 HTTP ${response.status}`);
         const data = await response.json();
-        const album = (data.albums || []).find((a: any) => normalize(a.name || '') === normalize(fallbackTitle)
+        const album = (data.albums || []).find((a: any) => [a.name, /^The \d+(?:st|nd|rd|th) EP \[(.+)\]$/i.exec(a.name)?.[1], ...String(a.name).split(' / ')]
+          .some(name => name && normalize(name) === normalize(fallbackTitle))
           && (a.artists || [a.artist]).some((v: any) => v && fallbackArtist.split('/').some(name => normalize(name) === normalize(v.name || ''))));
         if (album?.picUrl) return album.picUrl.replace(/^http:/, 'https:');
         events.push('网易云未返回名称和艺人均一致的专辑');
@@ -470,7 +471,7 @@ class QQMusicService {
     if (kind === '年度专辑榜' || kind === '年度EP榜') {
       // Covers need album identity, not a complete playable track list. The song
       // search used by editing often exposes that identity when album lookup fails.
-      const result = await this.search(`${title} ${artist}`, 30, 1, fresh);
+      const result = await this.search(`${title} ${artist}`, 30, 1, fresh).catch(() => ({} as any));
       const response = result.response || result;
       const data = response.data || response;
       const compact = (value: string) => normalize(value).replace(/[^\p{L}\p{N}]/gu, '');
@@ -486,12 +487,13 @@ class QQMusicService {
         return edits + (a.length - i) + (b.length - j) <= 1;
       };
       const aliases = (value: string) => [value, ...normalize(value).split(/[();]/)].map(compact).filter(Boolean);
-      const wantedArtists = [artist, ...artist.split('/')].flatMap(aliases);
+      const localized: Record<string, string> = { mrch: '윤마치', meaningfulstone: '김뜻돌' };
+      const wantedArtists = [artist, localized[compact(artist)] || '', ...artist.split('/')].flatMap(aliases);
       const artistMatches = (name: string) => aliases(name).some(actual => wantedArtists.some(wanted => actual === wanted
         || (Math.min(actual.length, wanted.length) >= 6 && /^[a-z]+$/.test(actual + wanted) && oneEdit(actual, wanted))));
       const titleVariants = (value: string) => {
         const name = normalize(value);
-        const variants = [name, name.replace(/\s*[-:]\s*(?:the\s+)?(?:\d{4}\s+)?(?:\d+(?:st|nd|rd|th)\s+)?(?:(?:special|digital|mini|studio|full|single)\s+)*(?:album|ep|single)\s*$/i, '')];
+        const variants = [name, name.replace(/\s*\(explicit ver\.\)$/i, ''), name.replace(/\s*[-:]\s*(?:the\s+)?(?:\d{4}\s+)?(?:\d+(?:st|nd|rd|th)\s+)?(?:(?:summer|special|digital|mini|studio|full|single)\s+)*(?:album|ep|single)\s*$/i, '')];
         const bracket = /\b\d+(?:st|nd|rd|th)\s+(?:(?:mini|studio|full|single)\s+)*(?:album|ep)\s*\[([^\]]+)\]\s*$/i.exec(name);
         if (bracket) variants.push(bracket[1]);
         const translated = /^(.*?)\s*\(([^()]*)\)\s*$/.exec(name);

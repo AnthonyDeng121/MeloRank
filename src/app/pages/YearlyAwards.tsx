@@ -7,7 +7,7 @@ import '../../styles/YearlyAwards.css';
 
 const modes = { custom: '自定义奖项', grammy: '格莱美获奖预测' } as const;
 type Mode = keyof typeof modes;
-const categories = { lyrics: ['歌词', '作词'], melody: ['旋律', '作曲'], production: ['制作', '制作人'], song: ['歌曲', ''], album: ['专辑', ''], collaboration: ['合作', ''], cover: ['封面', '封面设计'] } as const;
+const categories = { lyrics: ['歌词', '作词'], melody: ['旋律', '作曲'], production: ['制作', '制作人'], song: ['歌曲', ''], album: ['专辑', ''], collaboration: ['合作', ''], cover: ['封面', '封面设计'], vocal: ['演唱', '演唱者'] } as const;
 type Category = keyof typeof categories;
 const themes = { gold: '赤金', silver: '午夜银', green: '松石绿', violet: '暮紫' } as const;
 type Theme = keyof typeof themes;
@@ -19,7 +19,7 @@ const categoryKeys = Object.keys(categories) as Category[];
 const scopes = ['K-pop', '华语', '欧美', '通类'] as const;
 type Scope = typeof scopes[number];
 const presetTitle = (scope: Scope, category: Category) =>
-  scope === '通类' && (category === 'collaboration' || category === 'cover')
+  category === 'vocal' ? '最佳演唱奖' : scope === '通类' && (category === 'collaboration' || category === 'cover')
     ? '最佳' + categories[category][0]
     : (scope === '通类' ? '' : scope) + '年度' + categories[category][0];
 const newAward = (title: string, category: Category): Award => ({
@@ -40,11 +40,14 @@ function officialEdition(categories: GrammyCategory[], year: string, previous?: 
     selected: awards.find(item => item.id === previous?.selected)?.id ?? awards[0]?.id ?? '' };
 }
 function customEdition(previous?: Edition): Edition {
+  if (previous?.presetScopesAdded && !previous.awards.some(item => item.category === 'vocal' || item.title === '最佳演唱奖')) {
+    previous = { ...previous, awards: [...previous.awards, { ...newAward('最佳演唱奖', 'vocal'), scope: '通类' }] };
+  }
   if (previous?.presetScopesAdded) return { ...previous, awards: previous.awards.map(item =>
     item.scope ? { ...item, title: presetTitle(item.scope, item.category) } : item) };
   const saved = previous?.awards ?? [];
   const adopted = new Set<string>();
-  const presets = scopes.flatMap(scope => categoryKeys.map(category => {
+  const presets = scopes.flatMap(scope => categoryKeys.filter(key => key !== 'vocal' || scope === '通类').map(category => {
     const title = presetTitle(scope, category);
     const existing = saved.find(item => (item.title === title || item.title === title + '奖' || (scope === '通类' && [title, title + '奖'].some(name => item.title === '通类' + name))) && !adopted.has(item.id));
     if (existing) adopted.add(existing.id);
@@ -243,7 +246,7 @@ export function YearlyAwards() {
               const category = event.target.value;
               editEdition(value => ({ ...value, selected: value.awards.find(item => item.scope === award.scope && item.category === category)!.id }));
             }}>
-              {categoryKeys.map(key => <option key={key} value={key}>{categories[key][0]}</option>)}
+              {categoryKeys.filter(key => key !== 'vocal' || award.scope === '通类').map(key => <option key={key} value={key}>{key === 'vocal' ? '最佳演唱奖' : categories[key][0]}</option>)}
             </select></label>}
           </div>
           <div className="awards-actions">

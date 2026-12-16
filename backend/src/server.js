@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
-const fetch = require('node-fetch');
+const { default: fetch } = require('node-fetch');
 
 // Load environment variables
 dotenv.config();
@@ -34,15 +34,17 @@ app.get('/api/proxy/qqmusic/image', async (req, res) => {
       return res.status(400).json({ error: 'Missing or invalid URL parameter' });
     }
     
-    // Only allow QQ Music image URLs
-    if (!url.includes('y.qq.com') && !url.includes('y.gtimg.cn')) {
-      return res.status(403).json({ error: 'Only QQ Music image URLs are allowed' });
+    const target = new URL(url);
+    const netease = /^p\d+\.music\.126\.net$/.test(target.hostname);
+    if (target.protocol !== 'https:' || target.port || target.username || target.password ||
+        (!netease && !['y.qq.com', 'y.gtimg.cn'].includes(target.hostname))) {
+      return res.status(403).json({ error: 'Unsupported image host' });
     }
     
     // Fetch the image from QQ Music
-    const response = await fetch(url, {
+    const response = await fetch(target.href, { redirect: 'error', size: 10000000, signal: AbortSignal.timeout(10000),
       headers: {
-        'Referer': 'https://y.qq.com/',
+        'Referer': netease ? 'https://music.163.com/' : 'https://y.qq.com/',
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
       }
     });
@@ -52,8 +54,9 @@ app.get('/api/proxy/qqmusic/image', async (req, res) => {
     }
     
     // Get the content type and send the image data
-    const contentType = response.headers.get('content-type') || 'image/jpeg';
-    const buffer = await response.buffer();
+    const contentType = (response.headers.get('content-type') || '').replace(/^image\/jpg\b/i, 'image/jpeg');
+    if (!/^image\/(jpeg|png|webp|gif|avif)\b/i.test(contentType)) return res.sendStatus(415);
+    const buffer = Buffer.from(await response.arrayBuffer());
     
     res.set('Content-Type', contentType);
     res.send(buffer);

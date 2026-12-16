@@ -7,6 +7,7 @@ import { qqMusicService } from "../services/qqMusicService";
 import "../../styles/YearlyRanking.css";
 
 import { downloadRanking, type RankingExportFormat } from '../services/rankingExport';
+import { chartCover } from '../services/chartCover';
 import { parseRankingText } from '../utils/rankingImport';
 import { useRankingDrag } from '../hooks/useRankingDrag';
 import { RankingPlaylistExport } from '../components/RankingPlaylistExport';
@@ -621,28 +622,44 @@ export function YearlyRanking({
       rank: index + 1, coverUrl: DEFAULT_RANKING_LIST[0].coverUrl, review: '', finalScore: 0,
     }));
     const isSampleData = rankingList.length === 3 && rankingList.every(item => ['1', '2', '3'].includes(item.id));
-    const updatedList = isSampleData ? importedItems : [...rankingList, ...importedItems];
+    const combined = isSampleData ? importedItems : [...rankingList, ...importedItems];
+    // Later corrections replace scores without losing reviews or uploaded artwork.
+    const releases = new Map<string, RankingItem>();
+    if (isReleaseRanking) for (const entry of combined) {
+      const key = JSON.stringify([entry.title, entry.artist].map(v => v.normalize('NFKC').trim().toLowerCase()));
+      const old = releases.get(key);
+      releases.set(key, old ? { ...old, originalScore: entry.originalScore,
+        integrity: entry.integrity, durability: entry.durability } : entry);
+    }
+    const updatedList = isReleaseRanking ? [...releases.values()] : combined;
     const listToUpdate = scoringMode === 'scoring' ? calculateLinearScores(updatedList)
       : [...updatedList].sort((a, b) => customSort(a.title, b.title)).map((item, index) => ({ ...item, rank: index + 1 }));
     setRankingList(listToUpdate);
     setShowImportDialog(false);
     setImportedRankingText('');
     setImportError('');
-    void fillImportedCovers(importedItems, rankingMode, listToUpdate);
+    const importedIds = new Set(importedItems.map(item => item.id));
+    void fillImportedCovers(listToUpdate.filter(item => importedIds.has(item.id) ||
+      !item.coverUrl || item.coverUrl === DEFAULT_RANKING_LIST[0].coverUrl), rankingMode, listToUpdate);
   };
 
   const fillImportedCovers = async (items: RankingItem[], mode: string, allItems = rankingList, fresh = false) => {
     const generation = ++coverGeneration.current;
     const selected = new Set(items.map(item => item.id));
     const total = allItems.length;
+    if (!items.length) {
+      setCoverProgress({ loading: false, completed: total, total, unmatched: 0 });
+      return;
+    }
     let next = 0, completed = total - items.length;
     let unmatched = allItems.filter(item => !selected.has(item.id) && (!item.coverUrl || item.coverUrl === DEFAULT_RANKING_LIST[0].coverUrl)).length;
     setCoverProgress({ loading: true, completed, total, unmatched });
     await Promise.all(Array.from({ length: Math.min(1, items.length) }, async () => {
       while (next < items.length && generation === coverGeneration.current) {
         const item = items[next++];
-        let cover = '';
-        try { cover = await qqMusicService.findCover(item.title, item.artist, mode, fresh); } catch {}
+        const cached = chartCover(item, mode, currentYear);
+        let cover = cached;
+        if (!cached) try { cover = await qqMusicService.findCover(item.title, item.artist, mode, fresh); } catch {}
         if (generation !== coverGeneration.current) return;
         if (cover) setRankingList(current => current.map(existing =>
           existing.id === item.id && existing.title === item.title && existing.artist === item.artist
@@ -650,7 +667,7 @@ export function YearlyRanking({
             ? { ...existing, coverUrl: cover } : existing));
         else unmatched++;
         completed++;
-        await new Promise(resolve => setTimeout(resolve, 250));
+        if (!cached) await new Promise(resolve => setTimeout(resolve, 250));
         setCoverProgress({ loading: completed < total, completed, total, unmatched });
       }
     }));
@@ -1128,7 +1145,11 @@ export function YearlyRanking({
     setIsExporting(true);
     setExportError('');
     try {
-      await downloadRanking(rankingList, scoringMode === 'scoring', format,
+      const exportItems = rankingList.map(item => {
+        if (item.coverUrl && item.coverUrl !== DEFAULT_RANKING_LIST[0].coverUrl) return item;
+        return { ...item, coverUrl: chartCover(item, rankingMode, currentYear) || item.coverUrl };
+      });
+      await downloadRanking(exportItems, scoringMode === 'scoring', format,
         `MeloRank_${currentYear}_${rankingMode}`);
     } catch (error) {
       setExportError(error instanceof Error ? error.message : '??????????');

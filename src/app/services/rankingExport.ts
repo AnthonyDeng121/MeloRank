@@ -26,7 +26,7 @@ export async function imageToPng(url: string, strict = false): Promise<Uint8Arra
     if (!url) throw new Error('无封面');
     try { await draw(url); } catch {
       const host = new URL(url).hostname;
-      if (!['y.qq.com', 'y.gtimg.cn'].includes(host)) throw new Error('无可用封面');
+      if (!['y.qq.com', 'y.gtimg.cn'].includes(host) && !/^p\d+\.music\.126\.net$/.test(host)) throw new Error('无可用封面');
       const base = import.meta.env.VITE_BACKEND_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
       await draw(`${base}/api/proxy/qqmusic/image?url=${encodeURIComponent(url)}`);
     }
@@ -156,6 +156,10 @@ export async function renderRankingPages(blob: Blob) {
 }
 
 export async function downloadRanking(items: RankingItem[], scoring: boolean, format: RankingExportFormat, name: string) {
+  if ((format === 'pages' || format === 'long-image') && /年度(EP|专辑|单曲)榜/.test(name)) {
+    const { exportPosters } = await import('./rankingPosters');
+    return exportPosters(items, name, format === 'pages', scoring, imageToPng);
+  }
   const blob = await buildRankingDocx(items, scoring);
   if (format === 'docx') { saveAs(blob, `${name}.docx`); return; }
   const { host, pages } = await renderRankingPages(blob);
