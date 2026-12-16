@@ -3,15 +3,29 @@ import { platformNames, usePlatformAccounts } from '../contexts/PlatformAccounts
 import { searchCatalog, type CatalogItem } from '../services/catalog';
 import { searchPlatform, songCover, type PlatformSong } from '../services/platformSongs';
 
+import type { MusicProvider } from '../services/musicPlatforms';
 import { qqMusicService } from '../services/qqMusicService';
 
 type Credits = Partial<Record<'lyrics' | 'melody' | 'production', string>>;
-type Result = { id: string; title: string; artist: string; cover: string; credits?: Credits };
+export type AwardWorkResult = { id: string; title: string; artist: string; cover: string; credits?: Credits };
 
-export function AwardWorkSearch({ album, onSelect }: { album: boolean; onSelect: (result: Result) => void }) {
+export async function searchAwardWorks(provider: MusicProvider, album: boolean, keyword: string): Promise<AwardWorkResult[]> {
+  if (album) {
+    const { items } = await searchCatalog(provider, 'albums', keyword, 8, 1);
+    return items.map((item: CatalogItem) => ({ id: item.id, title: item.title, artist: item.artist, cover: item.image }));
+  }
+  const response = await searchPlatform(provider, keyword, 8, 1);
+  const body = response.response || response;
+  const songs: PlatformSong[] = (body.data || body).song?.list ?? [];
+  return songs.map(song => ({
+    id: song.songmid, title: song.songname, artist: song.singer?.map(artist => artist.name).join(' / ') ?? '', cover: songCover(song),
+  }));
+}
+
+export function AwardWorkSearch({ album, onSelect }: { album: boolean; onSelect: (result: AwardWorkResult) => void }) {
   const { activeProvider } = usePlatformAccounts();
   const [query, setQuery] = useState('');
-  const [found, setFound] = useState<{ provider: typeof activeProvider; keyword: string; items: Result[] }>();
+  const [found, setFound] = useState<{ provider: typeof activeProvider; keyword: string; items: AwardWorkResult[] }>();
   const results = found && found.provider === activeProvider && found.keyword === query.trim() ? found.items : [];
   const [status, setStatus] = useState('');
   const [selecting, setSelecting] = useState(false);
@@ -27,18 +41,7 @@ export function AwardWorkSearch({ album, onSelect }: { album: boolean; onSelect:
     const timer = window.setTimeout(async () => {
       setStatus('搜索中…');
       try {
-        let matches: Result[];
-        if (album) {
-          const { items } = await searchCatalog(activeProvider, 'albums', keyword, 8, 1);
-          matches = items.map((item: CatalogItem) => ({ id: item.id, title: item.title, artist: item.artist, cover: item.image }));
-        } else {
-          const response = await searchPlatform(activeProvider, keyword, 8, 1);
-          const body = response.response || response;
-          const songs: PlatformSong[] = (body.data || body).song?.list ?? [];
-          matches = songs.map(song => ({
-            id: song.songmid, title: song.songname, artist: song.singer?.map(artist => artist.name).join(' / ') ?? '', cover: songCover(song),
-          }));
-        }
+        const matches = await searchAwardWorks(activeProvider, album, keyword);
         if (!current) return;
         setFound({ provider: activeProvider, keyword, items: matches });
         setStatus(matches.length ? '' : '没有找到作品，可调整关键词或手动填写。');
@@ -49,7 +52,7 @@ export function AwardWorkSearch({ album, onSelect }: { album: boolean; onSelect:
     return () => { current = false; window.clearTimeout(timer); };
   }, [query, album, activeProvider]);
 
-  async function select(item: Result) {
+  async function select(item: AwardWorkResult) {
     setQuery('');
     setFound(undefined);
     setStatus('');

@@ -1,3 +1,4 @@
+import { AwardBatchSearch, awardWorkKey } from '../components/AwardBatchSearch';
 import { AwardWorkSearch } from '../components/AwardWorkSearch';
 import React, { useEffect, useRef, useState } from 'react';
 import { Award as AwardIcon, Download } from 'lucide-react';
@@ -291,6 +292,21 @@ export function YearlyAwards() {
               editAward(value => ({ ...value, works: [...value.works, work] }));
             }}>添加提名</button>
           </div>
+          <AwardBatchSearch key={award.id + ':' + award.category} album={award.category === 'album'} onAdd={items => {
+            const works = items.map(({ title, artist, cover }) => ({
+              id: crypto.randomUUID(), title, artist, cover, credits: {},
+            }));
+            editAward(current => {
+              const existing = new Set(current.works.map(awardWorkKey));
+              const additions = works.filter(work => {
+                const key = awardWorkKey(work);
+                if (existing.has(key)) return false;
+                existing.add(key);
+                return true;
+              });
+              return { ...current, works: [...current.works, ...additions] };
+            });
+          }} />
           {award.works.map((work, index) => <fieldset key={work.id} className="awards-nomination">
             <legend>提名 {index + 1}</legend>
             <AwardWorkSearch key={award.category} album={award.category === 'album'}
