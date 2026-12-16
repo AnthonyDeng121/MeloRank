@@ -429,13 +429,14 @@ class QQMusicService {
     }
     // An imported title can itself contain the delimiter. Keep the original
     // interpretation first (artist names may also contain dashes), then verify alternatives.
-    if (kind === '年度专辑榜' && /\s+-\s+/.test(artist)) {
+    const isRelease = kind === '年度专辑榜' || kind === '年度EP榜';
+    if (isRelease && /\s+-\s+/.test(artist)) {
       const parts = artist.split(/\s+-\s+/);
       const alternativeArtist = parts.pop()!;
       const alternativeTitle = `${title} - ${parts.join(' - ')}`;
       try { const cover = await this.lookupCover(alternativeTitle, alternativeArtist, kind, true); if (cover) return cover; } catch {}
     }
-    if (kind === '年度专辑榜') {
+    if (isRelease) {
       try {
         const normalize = (v: string) => v.normalize('NFKC').toLowerCase().replace(/\s*[-:]\s*(?:the\s+)?(?:\d+(?:st|nd|rd|th)\s+)?(?:(?:mini|studio|full|single)\s+)*(?:album|ep)\s*$/i, '').replace(/[^\p{L}\p{N}]/gu, '');
         const parts = artist.split(/\s+-\s+/);
@@ -466,7 +467,7 @@ class QQMusicService {
       const singer = response.data?.singer?.itemlist?.find((item: any) => normalize(item.name) === normalize(title));
       return singer?.pic?.replace(/^http:/, 'https:') || '';
     }
-    if (kind === '年度专辑榜') {
+    if (kind === '年度专辑榜' || kind === '年度EP榜') {
       // Covers need album identity, not a complete playable track list. The song
       // search used by editing often exposes that identity when album lookup fails.
       const result = await this.search(`${title} ${artist}`, 30, 1, fresh);

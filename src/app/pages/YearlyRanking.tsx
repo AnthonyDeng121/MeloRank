@@ -102,7 +102,8 @@ export function YearlyRanking({
   );
   const [newRankingName, setNewRankingName] = useState("");
 
-  const rankingModes = ["年度艺人榜", "年度专辑榜", "年度单曲榜", "年度MV榜"];
+  const rankingModes = ["年度艺人榜", "年度专辑榜", "年度EP榜", "年度单曲榜", "年度MV榜"];
+  const isReleaseRanking = rankingMode === "年度专辑榜" || rankingMode === "年度EP榜";
 
   // 搜索相关状态管理
   const [rankingKeyword, setRankingKeyword] = useState("");
@@ -156,6 +157,7 @@ export function YearlyRanking({
   const getCurrentRankingTypeName = () => {
     if (rankingMode.includes("艺人")) return "艺人";
     if (rankingMode.includes("专辑")) return "专辑";
+    if (rankingMode === "年度EP榜") return "EP";
     if (rankingMode.includes("单曲")) return "单曲";
     if (rankingMode.includes("MV")) return "MV";
     return "作品";
@@ -1453,7 +1455,7 @@ export function YearlyRanking({
               </button>
             </div>
             <div className="export-buttons">
-              {['年度单曲榜', '年度专辑榜'].includes(rankingMode) && <RankingPlaylistExport items={rankingList} albums={rankingMode === '年度专辑榜'} disabled={!hasRealRanking} />}
+              {(rankingMode === "年度单曲榜" || isReleaseRanking) && <RankingPlaylistExport items={rankingList} albums={isReleaseRanking} disabled={!hasRealRanking} />}
               <button
                 className="export-btn"
                 onClick={handleSaveClick}
