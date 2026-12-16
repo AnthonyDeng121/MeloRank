@@ -1,5 +1,5 @@
 import { AwardBatchSearch, awardWorkKey, type AwardWorkKind } from '../components/AwardBatchSearch';
-import { AwardWorkSearch } from '../components/AwardWorkSearch';
+import { AwardWorkSearch, cleanAwardWorkTitle } from '../components/AwardWorkSearch';
 import React, { useEffect, useRef, useState } from 'react';
 import { Award as AwardIcon, Download } from 'lucide-react';
 import { grammyEditions, grammyYear, grammyCover, loadGrammyCategories, type GrammyCategory } from '../services/grammyNominees';
@@ -67,8 +67,13 @@ type SavedAwards = { custom: Edition; grammyByYear: Record<string, Edition> };
 function readEditions(): SavedAwards {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
-    if (saved) return { custom: customEdition(saved.custom),
-      grammyByYear: saved.grammyByYear ?? (saved.grammy ? { [saved.grammy.year]: saved.grammy } : {}) };
+    if (saved) {
+      const custom = customEdition(saved.custom);
+      custom.awards = custom.awards.map(award => ({
+        ...award, works: award.works.map(work => ({ ...work, title: cleanAwardWorkTitle(work.title) })),
+      }));
+      return { custom, grammyByYear: saved.grammyByYear ?? (saved.grammy ? { [saved.grammy.year]: saved.grammy } : {}) };
+    }
   } catch { /* A missing or unreadable draft starts a fresh edition. */ }
   return { custom: customEdition(), grammyByYear: {} };
 }
@@ -367,7 +372,15 @@ export function YearlyAwards() {
             </ol>
           </div> : <>
           <div className="award-poster-heading"><span>{edition.year} {edition.name || modes[mode]}</span></div>
-          <div className="award-feature">
+          {award.category === 'cover' ? <div className="grammy-picks award-cover-feature">
+            <div>
+              <h4>{award.title || '未命名奖项'} · {resultLabel}作品</h4>
+              <div className="grammy-art"><Cover work={winner} /></div>
+              <strong>{winner ? workName(winner) : '待定'}</strong>
+              {winner?.artist && <p>{winner.artist}</p>}
+              {winner?.credits.cover && <p>{credit}：{winner.credits.cover}</p>}
+            </div>
+          </div> : <div className="award-feature">
             <div className="award-feature-cover"><Cover work={winner} /></div>
             <div className="award-feature-copy">
               <h3>{award.title || '未命名奖项'}</h3>
@@ -376,10 +389,19 @@ export function YearlyAwards() {
               {winner?.artist && <p>{winner.artist}</p>}
               {credit && winner?.credits[award.category] && <div className="award-credit">{credit}：{winner.credits[award.category]}</div>}
             </div>
-          </div>
+          </div>}
           {award.reason.trim() && <div className="award-reason"><strong>{resultLabel}理由</strong><span>{award.reason}</span></div>}
           <h3 className="award-poster-heading"><span>完整提名名单</span></h3>
-          {award.works.length ? <ol className="award-poster-list">
+          {!award.works.length ? <p className="award-empty">暂无提名</p> : award.category === 'cover' ?
+            <ol className="grammy-grid award-cover-grid" data-count={award.works.length}>
+              {award.works.map(work => <li key={work.id}>
+                <div className="grammy-art"><Cover work={work} /></div>
+                <strong>{workName(work)}</strong>
+                {work.artist && <p>{work.artist}</p>}
+                {work.credits.cover && <p>{credit}：{work.credits.cover}</p>}
+                {work.id === award.winner && <span className="award-winner-mark">{resultLabel}</span>}
+              </li>)}
+            </ol> : <ol className="award-poster-list">
             {award.works.map(work => <li key={work.id}>
               <Cover work={work} />
               <div><strong>{workName(work)}{work.artist && ' · ' + work.artist}</strong>
@@ -387,7 +409,7 @@ export function YearlyAwards() {
               </div>
               {work.id === award.winner && <span className="award-winner-mark">{resultLabel}</span>}
             </li>)}
-          </ol> : <p className="award-empty">暂无提名</p>}
+          </ol>}
           </>}
         </article></div>}
       </section>

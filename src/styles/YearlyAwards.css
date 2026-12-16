@@ -215,3 +215,7 @@
 .awards-batch ol { margin: 8px 0; padding-left: 24px; }
 .awards-batch li { margin-bottom: 8px; overflow-wrap: anywhere; }
 .awards-batch p:empty { margin: 0; }
+
+.award-cover-feature { grid-template-columns: 1fr; }
+.award-cover-feature .grammy-art { width: 332px; height: 332px; }
+.award-cover-grid { text-align: center; overflow-wrap: anywhere; }

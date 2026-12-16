@@ -9,16 +9,20 @@ import { qqMusicService } from '../services/qqMusicService';
 type Credits = Partial<Record<'lyrics' | 'melody' | 'production', string>>;
 export type AwardWorkResult = { id: string; title: string; artist: string; cover: string; credits?: Credits };
 
+export function cleanAwardWorkTitle(title: string) {
+  return title.replace(/\s*\(explicit\)\s*$/i, '').trim();
+}
+
 export async function searchAwardWorks(provider: MusicProvider, album: boolean, keyword: string): Promise<AwardWorkResult[]> {
   if (album) {
     const { items } = await searchCatalog(provider, 'albums', keyword, 8, 1);
-    return items.map((item: CatalogItem) => ({ id: item.id, title: item.title, artist: item.artist, cover: item.image }));
+    return items.map((item: CatalogItem) => ({ id: item.id, title: cleanAwardWorkTitle(item.title), artist: item.artist, cover: item.image }));
   }
   const response = await searchPlatform(provider, keyword, 8, 1);
   const body = response.response || response;
   const songs: PlatformSong[] = (body.data || body).song?.list ?? [];
   return songs.map(song => ({
-    id: song.songmid, title: song.songname, artist: song.singer?.map(artist => artist.name).join(' / ') ?? '', cover: songCover(song),
+    id: song.songmid, title: cleanAwardWorkTitle(song.songname), artist: song.singer?.map(artist => artist.name).join(' / ') ?? '', cover: songCover(song),
   }));
 }
 
