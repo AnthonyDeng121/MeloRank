@@ -78,7 +78,7 @@ function render(){
   const row=add(list,'article','')
   add(row,'i',x.rank||'–')
   const img=add(row,'img','')
-  img.loading='lazy'; img.alt=''; img.src=x.image
+  img.loading='lazy'; img.alt=''; img.src=x.image+'?v=20261216-2'
   const body=add(row,'section','')
   add(body,'b',x.title);add(body,'p',x.artist)
   add(body,'div','原分 '+points(x.originalScore)).className='raw'
