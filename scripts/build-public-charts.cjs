@@ -2,8 +2,8 @@ const fs = require('node:fs')
 const path = require('node:path')
 const charts = require('../charts/data.json')
 
-// Change 167 for the next release. Set albumRange to null to restore all tabs.
-const albumRange = [167, 249]
+// Change the lower bound for the next release. Set albumRange to null to restore all tabs.
+const albumRange = [84, 249]
 const output = process.argv[2]
 if (!output || fs.existsSync(output)) throw Error('请指定一个尚不存在的输出目录')
 const published = albumRange
