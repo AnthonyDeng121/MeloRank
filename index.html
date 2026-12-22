@@ -54,7 +54,7 @@ output{min-width:52px;font-size:15px;padding:7px 4px}
 const response = await fetch('./data.json', {cache:'no-store'})
 const charts = await response.json()
 const tabs=document.querySelectorAll('nav button'), input=document.querySelector('input'),list=document.querySelector('#list')
-tabs.forEach((tab,i)=>{ tab.hidden=charts.length===1 && i>0 })
+tabs.forEach((tab,i)=>{ tab.hidden=i >= charts.length })
 const queries=['','','']
 let current=0
 const fold=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'')
