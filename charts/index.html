@@ -43,6 +43,13 @@ article:has(.bonuses) output{grid-row:2}
 output{min-width:52px;font-size:15px;padding:7px 4px}
 .search{gap:6px;margin-bottom:16px}input{padding:10px;font-size:16px}
 }
+@media(max-width:620px){
+  .singles article{grid-template-columns:25px 54px minmax(0,1fr)}
+}
+@media(max-width:365px){
+  nav button{padding:8px 5px;font-size:13px}
+  strong{font-size:15px}
+}
 </style>
 <header><nav aria-label="年度榜单"><button>专辑榜</button><button>EP榜</button><button>单曲榜</button><strong>BITCHFUCK</strong></nav></header>
 <main>
@@ -82,6 +89,7 @@ function render(){
   img.loading='lazy'; img.alt=''; img.src=x.image+'?v=20261216-2'
   const body=add(row,'section','')
   add(body,'b',x.title);add(body,'p',x.artist)
+  if(current===2)continue
   add(body,'div','原分 '+points(x.originalScore)).className='raw'
   if(x.integrity||x.durability){
    const group=add(row,'div','')
@@ -100,14 +108,20 @@ function render(){
 }
 function select(i){
  current=i
+ list.classList.toggle('singles',i===2)
+ input.placeholder=i===2?'搜索歌手、歌曲名':'搜索歌手、歌曲 / 专辑名'
  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
  document.querySelector('h1').textContent='2026 年度'+tabs[i].textContent
  input.value=queries[i]
  render();scrollTo(0,0)
 }
-tabs.forEach((b,i)=>b.onclick=()=>select(i))
+const routes=['albums','eps','singles']
+tabs.forEach((b,i)=>b.onclick=()=>{
+ history.replaceState(null,'','#'+routes[i])
+ select(i)
+})
 input.oninput=render
 document.querySelector('.search button').onclick=()=>{input.value='';render();input.focus()}
-select(0)
+select(Math.max(0,routes.slice(0,charts.length).indexOf(location.hash.slice(1))))
 </script>
 </html>

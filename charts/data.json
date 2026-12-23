@@ -3197,5 +3197,253 @@
       "rank": 106,
       "image": "covers/ep105.webp"
     }
+  ],
+  [
+    {
+      "title": "404 (Explicit)",
+      "artist": "Aliyah's Interlude",
+      "rank": 1,
+      "image": "covers/al20.webp"
+    },
+    {
+      "title": "Abba",
+      "artist": "Chris Holsten",
+      "rank": 2,
+      "image": "covers/al4.webp"
+    },
+    {
+      "title": "아게하 (Ageha)",
+      "artist": "리도어 (Redoor)",
+      "rank": 3,
+      "image": "covers/s03.webp"
+    },
+    {
+      "title": "爱琴海",
+      "artist": "周杰伦",
+      "rank": 4,
+      "image": "covers/al1.webp"
+    },
+    {
+      "title": "Brutalist",
+      "artist": "Kim Petras",
+      "rank": 5,
+      "image": "covers/al32.webp"
+    },
+    {
+      "title": "BEAUTIFUL MADNESS",
+      "artist": "Agnes",
+      "rank": 6,
+      "image": "covers/al10.webp"
+    },
+    {
+      "title": "bad trip",
+      "artist": "식구 / 구민재 (KOO)",
+      "rank": 7,
+      "image": "covers/ep87.webp"
+    },
+    {
+      "title": "CLICK",
+      "artist": "JISOO",
+      "rank": 8,
+      "image": "covers/s08.webp"
+    },
+    {
+      "title": "Champion",
+      "artist": "BLACKPINK",
+      "rank": 9,
+      "image": "covers/ep6.webp"
+    },
+    {
+      "title": "캐치 캐치 (Catch Catch)",
+      "artist": "YENA",
+      "rank": 10,
+      "image": "covers/ep7.webp"
+    },
+    {
+      "title": "Flying Solo",
+      "artist": "Sam Quealy",
+      "rank": 11,
+      "image": "covers/al57.webp"
+    },
+    {
+      "title": "기쁨, 슬픔, 아름다운 마음 (Joy, Sorrow, A Beautiful Heart)",
+      "artist": "AKMU",
+      "rank": 12,
+      "image": "covers/al27.webp"
+    },
+    {
+      "title": "HELL’S FRONT PORCH (Explicit)",
+      "artist": "Melanie Martinez",
+      "rank": 13,
+      "image": "covers/al8.webp"
+    },
+    {
+      "title": "I'M ACTUALLY KINDA FAMOUS (Explicit)",
+      "artist": "Slayyyter",
+      "rank": 14,
+      "image": "covers/al21.webp"
+    },
+    {
+      "title": "Internet Girl",
+      "artist": "KATSEYE",
+      "rank": 15,
+      "image": "covers/s15.webp"
+    },
+    {
+      "title": "It's Me",
+      "artist": "ILLIT",
+      "rank": 16,
+      "image": "covers/ep0.webp"
+    },
+    {
+      "title": "I Used To Go To This Bar",
+      "artist": "Joyce Manor",
+      "rank": 17,
+      "image": "covers/al2.webp"
+    },
+    {
+      "title": "Japan (Explicit)",
+      "artist": "FONTAINES D.C.",
+      "rank": 18,
+      "image": "covers/al185.webp"
+    },
+    {
+      "title": "kiss me",
+      "artist": "Ariana Grande",
+      "rank": 19,
+      "image": "covers/al23.webp"
+    },
+    {
+      "title": "LEMONADE",
+      "artist": "aespa",
+      "rank": 20,
+      "image": "covers/al48.webp"
+    },
+    {
+      "title": "lovergirl",
+      "artist": "Madison Beer",
+      "rank": 21,
+      "image": "covers/s21.webp"
+    },
+    {
+      "title": "Love Story",
+      "artist": "My New Band Believe",
+      "rank": 22,
+      "image": "covers/al141.webp"
+    },
+    {
+      "title": "겹지인 (Mutuals)",
+      "artist": "Giriboy / Heize",
+      "rank": 23,
+      "image": "covers/ep40.webp"
+    },
+    {
+      "title": "Mary's Song",
+      "artist": "Myles Smith",
+      "rank": 24,
+      "image": "covers/al3.webp"
+    },
+    {
+      "title": "门外",
+      "artist": "乃万NINEONE",
+      "rank": 25,
+      "image": "covers/al67.webp"
+    },
+    {
+      "title": "New Boat",
+      "artist": "夏贤尚",
+      "rank": 26,
+      "image": "covers/al112.webp"
+    },
+    {
+      "title": "Never Been Yours",
+      "artist": "Clara Mae / Bob John Holt",
+      "rank": 27,
+      "image": "covers/al81.webp"
+    },
+    {
+      "title": "nature is healing",
+      "artist": "horsegiirL",
+      "rank": 28,
+      "image": "covers/al5.webp"
+    },
+    {
+      "title": "ORIGAMI! (Explicit)",
+      "artist": "Kesha",
+      "rank": 29,
+      "image": "covers/s29.webp"
+    },
+    {
+      "title": "off day",
+      "artist": "Keni Titus",
+      "rank": 30,
+      "image": "covers/al143.webp"
+    },
+    {
+      "title": "PRAYER 777",
+      "artist": "M.I.A.",
+      "rank": 31,
+      "image": "covers/al91.webp"
+    },
+    {
+      "title": "비둘기 (KIM SEONYOU SOLO) (Pigeon)",
+      "artist": "CLASSy (클라씨)",
+      "rank": 32,
+      "image": "covers/al19.webp"
+    },
+    {
+      "title": "PUNK ROCKY (Explicit)",
+      "artist": "A$AP Rocky",
+      "rank": 33,
+      "image": "covers/al188.webp"
+    },
+    {
+      "title": "让你知道",
+      "artist": "汪苏泷 / G.E.M.邓紫棋",
+      "rank": 34,
+      "image": "covers/al14.webp"
+    },
+    {
+      "title": "Still",
+      "artist": "KAROL G / Bruno Mars",
+      "rank": 35,
+      "image": "covers/al22.webp"
+    },
+    {
+      "title": "stupid song",
+      "artist": "Olivia Rodrigo",
+      "rank": 36,
+      "image": "covers/al0.webp"
+    },
+    {
+      "title": "She Stole My Man (Explicit)",
+      "artist": "Lizzo",
+      "rank": 37,
+      "image": "covers/al17.webp"
+    },
+    {
+      "title": "To Love Somebody (Explicit)",
+      "artist": "Holly Humberstone",
+      "rank": 38,
+      "image": "covers/al77.webp"
+    },
+    {
+      "title": "퇴사할게여 (Narr. 기안84) (I'm gonna TOESA (Narr. KIAN84))",
+      "artist": "田小娟 (SOYEON) / 기안84",
+      "rank": 39,
+      "image": "covers/s39.webp"
+    },
+    {
+      "title": "The Wedding",
+      "artist": "Role Model",
+      "rank": 40,
+      "image": "covers/al127.webp"
+    },
+    {
+      "title": "烟圈",
+      "artist": "功夫胖KUNGFU-PEN",
+      "rank": 41,
+      "image": "covers/s41.webp"
+    }
   ]
 ]

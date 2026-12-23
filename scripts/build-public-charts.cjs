@@ -7,7 +7,7 @@ const albumRange = [1, 249]
 const output = process.argv[2]
 if (!output || fs.existsSync(output)) throw Error('请指定一个尚不存在的输出目录')
 const published = albumRange
-  ? [charts[0].filter(x => x.rank >= albumRange[0] && x.rank <= albumRange[1]), charts[1]]
+  ? [charts[0].filter(x => x.rank >= albumRange[0] && x.rank <= albumRange[1]), ...charts.slice(1)]
   : charts
 if (albumRange && published[0].length !== albumRange[1]-albumRange[0]+1) throw Error('排名区间不完整')
 
