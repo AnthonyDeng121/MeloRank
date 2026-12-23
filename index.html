@@ -58,7 +58,9 @@ output{min-width:52px;font-size:15px;padding:7px 4px}
 <div id="list"></div>
 </main>
 <script type="module">
-const response = await fetch('./data.json', {cache:'no-store'})
+const dataUrl = new URL('./data.json', location.href)
+dataUrl.searchParams.set('v', new URLSearchParams(location.search).get('v') || '5bfd80b')
+const response = await fetch(dataUrl, {cache:'no-store'})
 const charts = await response.json()
 const tabs=document.querySelectorAll('nav button'), input=document.querySelector('input'),list=document.querySelector('#list')
 tabs.forEach((tab,i)=>{ tab.hidden=i >= charts.length })
