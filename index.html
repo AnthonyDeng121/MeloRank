@@ -50,6 +50,7 @@ output{min-width:52px;font-size:15px;padding:7px 4px}
   nav button{padding:8px 5px;font-size:13px}
   strong{font-size:15px}
 }
+.singles article img{border-radius:0}
 </style>
 <header><nav aria-label="年度榜单"><button>专辑榜</button><button>EP榜</button><button>单曲榜</button><strong>BITCHFUCK</strong></nav></header>
 <main>
@@ -59,7 +60,7 @@ output{min-width:52px;font-size:15px;padding:7px 4px}
 </main>
 <script type="module">
 const dataUrl = new URL('./data.json', location.href)
-dataUrl.searchParams.set('v', new URLSearchParams(location.search).get('v') || '5bfd80b')
+dataUrl.searchParams.set('v', new URLSearchParams(location.search).get('v') || 'singles-v4')
 const response = await fetch(dataUrl, {cache:'no-store'})
 const charts = await response.json()
 const tabs=document.querySelectorAll('nav button'), input=document.querySelector('input'),list=document.querySelector('#list')
@@ -88,7 +89,7 @@ function render(){
   const row=add(list,'article','')
   add(row,'i',x.rank||'–')
   const img=add(row,'img','')
-  img.loading='lazy'; img.alt=''; img.src=x.image+'?v=20261216-2'
+  img.loading='lazy'; img.alt=''; img.src=x.image+'?v=singles-v4'
   const body=add(row,'section','')
   add(body,'b',x.title);add(body,'p',x.artist)
   if(current===2)continue
